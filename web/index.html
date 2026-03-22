@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Codex Thread Handoff</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <p class="eyebrow">Local Thread Relay</p>
+          <h1>Codex Thread Handoff</h1>
+          <p class="brand-copy">
+            浏览本机线程，导出 handoff markdown，把旧线程上下文带到新账号或新窗口。
+          </p>
+        </div>
+
+        <label class="search-box">
+          <span>搜索线程</span>
+          <input id="searchInput" type="search" placeholder="标题、路径、工作目录" />
+        </label>
+
+        <div class="sidebar-section">
+          <div class="section-head">
+            <h2>本地线程</h2>
+            <button id="refreshButton" class="ghost-button" type="button">刷新</button>
+          </div>
+          <div id="localThreadList" class="thread-list"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-head">
+            <h2>已导入</h2>
+          </div>
+          <div id="importedThreadList" class="thread-list"></div>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <section class="hero-card">
+          <div>
+            <p class="eyebrow">Scope</p>
+            <h2>导出可以做，官方账号内导入不行</h2>
+            <p class="hero-copy">
+              这个工具管理的是你本机的线程副本和 handoff 文件。它不会把内容写回 OpenAI 官方线程，只负责整理、导出、导入和复制上下文。
+            </p>
+          </div>
+          <div class="status-grid" id="statusGrid"></div>
+        </section>
+
+        <section class="content-grid">
+          <article class="detail-card">
+            <div class="detail-head">
+              <div>
+                <p class="eyebrow" id="detailSourceLabel">No Thread Selected</p>
+                <h2 id="detailTitle">选择左侧线程开始</h2>
+              </div>
+              <div class="action-row">
+                <button id="copyPromptButton" type="button" class="ghost-button" disabled>复制 Handoff Prompt</button>
+                <a id="downloadLink" class="primary-button disabled" href="#" download>导出 Markdown</a>
+              </div>
+            </div>
+
+            <div class="meta-grid" id="metaGrid"></div>
+
+            <div class="references-card">
+              <div class="section-head">
+                <h3>References</h3>
+                <span id="referenceCount" class="count-pill">0</span>
+              </div>
+              <div id="referenceList" class="reference-list"></div>
+            </div>
+
+            <div class="transcript-card">
+              <div class="section-head">
+                <h3>Transcript</h3>
+                <span id="messageCount" class="count-pill">0</span>
+              </div>
+              <div id="transcriptList" class="transcript-list empty-state">
+                左侧选一个线程，或者在右侧导入一个 markdown/jsonl。
+              </div>
+            </div>
+          </article>
+
+          <article class="import-card">
+            <div class="section-head">
+              <h2>导入到工具</h2>
+            </div>
+            <p class="import-copy">
+              支持两类输入：你之前导出的 `.md` handoff 文件，或者原始 `.jsonl` session 文件。导入后会出现在左侧“已导入”列表里。
+            </p>
+
+            <label class="file-picker">
+              <span>选择文件</span>
+              <input id="fileInput" type="file" accept=".md,.markdown,.txt,.jsonl" />
+            </label>
+
+            <label class="paste-box">
+              <span>或者直接粘贴内容</span>
+              <textarea
+                id="pasteInput"
+                placeholder="把 handoff markdown 或 jsonl 内容粘贴到这里"
+              ></textarea>
+            </label>
+
+            <div class="inline-fields">
+              <label>
+                <span>文件名</span>
+                <input id="filenameInput" type="text" value="imported-thread.md" />
+              </label>
+            </div>
+
+            <div class="action-row">
+              <button id="importButton" type="button" class="primary-button">导入到工具</button>
+            </div>
+
+            <div id="importNotice" class="notice-box">
+              导入后的内容保存在当前目录的 `imports/` 下。
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <template id="threadItemTemplate">
+      <button type="button" class="thread-item">
+        <span class="thread-title"></span>
+        <span class="thread-meta"></span>
+      </button>
+    </template>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
